@@ -19,9 +19,9 @@ export function buildInitialBracket(players: Player[]): InitialBracket {
   const slots = buildSlots(players);
 
   for (let i = 0; i < stats.size; i++) {
-    const slot = slots[i];
-    if (slot && slot.seed) bracketData[0][i] = slot;
-  }
+  const slot = slots[i];
+  if (slot) bracketData[0][i] = slot;
+}
 
   return { bracketData, matchDetails, stats, slots };
 }
