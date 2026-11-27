@@ -45,14 +45,34 @@ export function useDrawGeneration({
     };
   }, []);
 
-  const resetDraw = useCallback(() => {
-    pushHistory();
-    const currentPlayers = uniqueDrawEntries(approvedForMode, mode);
-    const { bracketData, matchDetails } = buildInitialBracket(currentPlayers);
-    setBracketData(bracketData);
-    setMatchDetails(matchDetails);
-    persist(bracketData, matchDetails, currentPlayers);
-  }, [mode, approvedForMode, persist, pushHistory, setBracketData, setMatchDetails]);
+const resetDraw = useCallback(async () => {
+  if (drawingRef.current) return;
+
+  pushHistory();
+
+  const currentPlayers = playersRef.current;
+
+  const emptyBracketData: BracketData = [];
+  const emptyMatchDetails: MatchDetails = [];
+
+  setBracketData(emptyBracketData);
+  setMatchDetails(emptyMatchDetails);
+
+  try {
+    await persist(emptyBracketData, emptyMatchDetails, currentPlayers);
+    setUndoStack([]);
+  } catch (error) {
+    console.error('Failed to reset draw:', error);
+  }
+}, [
+  drawingRef,
+  playersRef,
+  persist,
+  pushHistory,
+  setBracketData,
+  setMatchDetails,
+  setUndoStack,
+]);
 
   const generateDraw = useCallback(() => {
     if (drawingRef.current) return;
